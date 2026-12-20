@@ -1,0 +1,42 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# 本地虚拟环境（体积大且与机器绑定，不入库）
+.venv/
+venv/
+env/
+
+# ---------- OS / 编辑器 ----------
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# ---------- 凭据 ----------
+.env
+!.env.example
+
+# ---------- 数据 ----------
+# ACE 原始语料（train.json 79MB / test.json 4MB）：按 README §7.2 自行下载到 data/raw/
+data/raw/
+# 全量条款图缓存（8.9MB，由 `python -m data.clause_graph_builder` 重建）
+data/graph.json
+# LLM 调用缓存
+data/llm_cache/
+results/cache/
+# API 持久化的客户合同
+data/custom/
+
+# 第三方数据集（CC BY 4.0，公开可下载，不重复入库）
+Fujitsu-Assessing-Compliance-in-Enterprise-Dataset-main/
+
+# ---------- 模型训练中间产物 ----------
+models/pc_*.lgb
+models/pc_*.lgb.meta.json
+models/*.synthetic_backup*
+
+# ---------- 前端 ----------
+frontend/node_modules/
