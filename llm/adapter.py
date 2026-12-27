@@ -1,8 +1,8 @@
 """真实 LLM 适配层（OpenAI 兼容接口）+ 磁盘缓存 + 调用计数。
 
-⚠️ 归属说明：分工上属于 B 同学。A 同学提供这份实现，是为了让 `--use-llm real`
-这条路径可用（而不是把 A2/H 永远锁死在 mock 上）。未配置 `LLM_API_KEY` 时自动
-回退到 `MockLLMEvaluator`，并在结果里标记 `llm_mode="mock"`，报告不会把两者混为一谈。
+设计目标：让 `--use-llm real` 这条路径真正可用（而不是把 A2/H 永远锁死在 mock 上）。
+未配置 `LLM_API_KEY` 时自动回退到 `MockLLMEvaluator`，并在结果里标记 `llm_mode="mock"`，
+论文不会把两者混为一谈。
 
 三条硬约束（对应文档 §3.6）：
   1. **禁止输出合规标签**：prompt 明确要求只回 JSON 分数，解析时若出现标签词直接丢弃

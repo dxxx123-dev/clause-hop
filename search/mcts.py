@@ -1,6 +1,6 @@
 """MCTS：四阶段（Selection / Expansion / Rollout / Backpropagation）。
 
-对齐文档 Day2 的要求：
+四阶段的设计要点：
 * Selection：UCB1（c 可配）
 * Expansion：**按边类型分层采样** —— 先挑"该类型下已试次数最少"的边类型，
   再在类型内随机取一条未试动作。这样 EXCEPTIONS / CONFLICTS 这类稀有边不会被

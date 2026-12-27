@@ -16,7 +16,7 @@ from eval.metrics import write_rows
 from experiments.runner import run_condition
 from experiments.setup import ROOT, prepare
 
-TRAIN_ONLY_WARN = "⚠️  你正在读取 test 划分。按项目纪律，test 只应在 Day4 下午之后跑一次。"
+TRAIN_ONLY_WARN = "⚠️  你正在读取 test 划分。按项目纪律，test 只在最终配置确定后跑一次。"
 
 
 def main() -> None:

@@ -3,7 +3,7 @@
 后端可插拔：
   * "tfidf"  —— 默认，sklearn TfidfVectorizer（word 1-2gram，sublinear tf），零下载、CPU 秒级
   * "st"     —— sentence-transformers（若已安装；MVP 环境未装 torch，自动回退）
-A 同学的所有实验默认走 tfidf 后端，报告里已注明该替换对结论的影响方向。
+全部实验默认走 tfidf 后端，报告里已注明该替换对结论的影响方向。
 """
 
 from __future__ import annotations

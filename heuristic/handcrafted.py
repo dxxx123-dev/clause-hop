@@ -1,6 +1,6 @@
 """参数化启发函数 h_θ(n)。
 
-设计（4 维，与文档 Day3 完全对应）
+设计（4 维）
 --------------------------------
     h_θ(n) = D · [ w1·(1-ŝim) + w2·(1-prior) + w3·(1-exc) + w4·depth/D ]
              ────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ def make_h(params: HParams | None = None, role_prior: dict[str, float] | None = 
 
 
 class ZeroH:
-    """h ≡ 0：验证 A*(w·h=0) 与 BFS 结果一致（Day1 单测要求）。"""
+    """h ≡ 0：验证 A*(w·h=0) 与 BFS 结果一致（单测断言）。"""
 
     def __call__(self, state: State, problem) -> float:
         return 0.0

@@ -37,7 +37,8 @@ const layout = computed(() => {
     children: (kids.get(n.tid) ?? []).map(build),
   })
   const root = hierarchy<Datum>(build(rootNode))
-  tree<Datum>().nodeSize([46, 88])(root)
+  // 横向 112：节点标签约 9px 字号、十几个汉字宽，间距 46 会让相邻标签叠在一起
+  tree<Datum>().nodeSize([112, 84])(root)
 
   const placed: Placed[] = (root.descendants() as unknown as HierarchyPointNode<Datum>[]).map((d) => ({
     tid: d.data.node.tid, node: d.data.node, x: d.x, y: d.y,
@@ -45,16 +46,23 @@ const layout = computed(() => {
   const minX = Math.min(...placed.map((p) => p.x))
   const maxX = Math.max(...placed.map((p) => p.x))
   const maxY = Math.max(...placed.map((p) => p.y))
-  const offset = 44 - minX
+  // 留出上/左内边距：d3 的根节点落在 y=0，圆形半径 + 标签会顶到画布外被裁掉
+  const padTop = 22
+  const padLeft = 44
+  const offset = padLeft - minX
 
-  const normalized = placed.map((p) => ({ ...p, x: p.x + offset }))
+  const normalized = placed.map((p) => ({ ...p, x: p.x + offset, y: p.y + padTop }))
   const pos = new Map(normalized.map((p) => [p.tid, p]))
   const links = root.links().map((l) => {
     const s = pos.get(l.source.data.node.tid)!
     const t = pos.get(l.target.data.node.tid)!
     return { sx: s.x, sy: s.y, tx: t.x, ty: t.y, on: l.target.data.node.flags.includes('success_path') }
   })
-  return { placed: normalized, links, width: Math.max(360, maxX - minX + 200), height: maxY + 96 }
+  return {
+    placed: normalized, links,
+    width: Math.max(360, maxX - minX + padLeft + 156),
+    height: maxY + padTop + 84,      // 底部同样留出标记文字的空间
+  }
 })
 
 function fill(n: TreeNode): string {

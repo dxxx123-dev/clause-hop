@@ -1,4 +1,4 @@
-"""λ 融合权重的小网格搜索（文档 §2.3 Day3：dev 上 ≤20 组）。
+"""λ 融合权重的小网格搜索（dev 上 ≤20 组）。
 
 搜索对象是 H（规则 + LightGBM 分类器 + GA 启发式 + LLM）的融合权重：
 
@@ -93,7 +93,7 @@ def main() -> int:
 
     md = ["# λ 融合权重网格搜索（H，dev）\n",
           f"- 条件：`{args.condition}` / `{args.split}` 前 {args.limit} 条（固定种子随机子集）",
-          f"- 组合数：{len(combos)}（≤20，符合文档 §2.3 Day3）",
+          f"- 组合数：{len(combos)}（≤20，符合预算约束）",
           f"- 评分：`{payload['score_formula']}`，归一化锚 = {ANCHOR_EXPANDED} 个扩展节点",
           f"- 最优：λ = ({best['λ1']}, {best['λ2']}, {best['λ3']}, {best['λ4']})，"
           f"score = {best['score']:.4f}\n",

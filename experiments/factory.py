@@ -75,6 +75,7 @@ class Context:
     lam: dict = field(default_factory=lambda: dict(LAMBDA))
     seed: int = 0
     mcts: dict = field(default_factory=lambda: dict(MCTS_DEFAULTS))
+    calibrator: object | None = None     # calib.fewshot.FewShotCalibrator（小样本校准）
 
 
 # ---------------------------------------------------------------- 融合优先级
@@ -114,8 +115,8 @@ class FusedPriority:
         key() 只含条款集合与边类型多重集，不含具体 facet 序列；两个 key 相同但
         facet 不同的状态进入特征后并不相同，所以缓存键要带上 `state.nodes`。
 
-        分类器有两种装配：B 线 LightGBM（`hybrid/path_value_lgb.py`，走
-        `score_state`，需要 llm_reward / rule_risk 两个实时信号）与 A 线的
+        分类器有两种装配：知识侧 LightGBM（`hybrid/path_value_lgb.py`，走
+        `score_state`，需要 llm_reward / rule_risk 两个实时信号）与 搜索侧的
         逻辑回归兜底（走 15 维决策特征 + `proba`）。接口按鸭子类型分派。
         """
         if self.clf is None:
@@ -183,7 +184,7 @@ class FusedPriority:
 class HybridRules:
     """规则掩码 + LLM 合法性校验的组合（A2 / H / M1 用）。
 
-    文档 §2.3 Day2 要求"低置信度进入可疑缓冲区"：LLM 判合法但置信度低
+    设计上要求"低置信度进入可疑缓冲区"：LLM 判合法但置信度低
     （< `SUSPECT_CONF`）的动作不当场丢弃，而是排到候选列表末尾——既不浪费一次
     可能正确的展开，也不让它抢在高置信度动作前面。计数写入 `SearchResult.llm_suspicious`。
     """
@@ -253,7 +254,8 @@ def build_problem(corpus, sid: str, condition: str, ctx: Context):
     fsim = corpus.facet_sim(sid)
 
     head = ctx.head
-    decision = ScenarioDecision(head, graph, sim, sc.text, ctx.cfg.max_depth, facet_sim=fsim)
+    decision = ScenarioDecision(head, graph, sim, sc.text, ctx.cfg.max_depth,
+                                facet_sim=fsim, calibrator=getattr(ctx, "calibrator", None))
 
     # ---- h
     if spec["h"] == "zero":

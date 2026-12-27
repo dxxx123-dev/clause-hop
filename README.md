@@ -7,9 +7,6 @@
 
 本项目同时提供可交互的 Web 审查台（Vue 3 + FastAPI），用于现场演示"给出结论，更给出可复核证据链"的完整链路。
 
-> 本文档面向两类读者：
-> 1. **报告撰写人员**：§1–§6 给出问题定义、方法、实验设计与结果口径，§8 给出可直接引用的产物索引；
-> 2. **复现与工程评审人员**：§7 给出环境、数据、LLM 配置、一键复现与 HTTP/前端入口。
 
 ---
 
@@ -431,8 +428,8 @@ H = **A\* 搜索 + 规则硬掩码 + LightGBM 路径分类器 + GA 启发 h_θ +
 cd "d:\program\artificial intelligence"
 # 当前工作区已有 venv；新环境可用：
 python -m venv venv
-.\venv\Scripts\python.exe -m pip install --upgrade pip
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 依赖：`numpy scipy scikit-learn pandas matplotlib networkx pyyaml tqdm lightgbm openai python-dotenv fastapi uvicorn`。
@@ -452,7 +449,7 @@ data/raw/test.json      # 1,100 条
 当前工作区已就位；如需重新切分（固定种子 42）：
 
 ```powershell
-.\venv\Scripts\python.exe -m data.ace_loader
+.\.venv\Scripts\python.exe -m data.ace_loader
 ```
 
 `data/split.json` 已随仓库提供；只要 `data/raw/*` 存在，切分步骤可跳过。
@@ -482,7 +479,7 @@ LLM_API_KEY=sk-你的key
 真实通路冒烟（3 次调用，结果写入 `results/llm_smoke.md`）：
 
 ```powershell
-.\venv\Scripts\python.exe -m tools.llm_smoke
+.\.venv\Scripts\python.exe -m tools.llm_smoke
 ```
 
 ### 7.4 一键复现（`run_all.bat`）
@@ -504,23 +501,29 @@ LLM_API_KEY=sk-你的key
 | 11 | `python -m tools.check_report_numbers` | 报告数字一致性校验 |
 
 > `run_all.bat` 内部使用全局 `python`；若依赖装在 venv，请先激活 venv 或把命令替换为
-> `.\venv\Scripts\python.exe`。
+> `.\.venv\Scripts\python.exe`。
 
 ### 7.5 单步命令
 
 ```powershell
 # 冒烟：10 条 dev，30 秒内
-.\venv\Scripts\python.exe -m experiments.run_baselines --condition B0 --split dev --limit 10
+.\.venv\Scripts\python.exe -m experiments.run_baselines --condition B0 --split dev --limit 10
 
 # 单条件 / 单 split
-.\venv\Scripts\python.exe -m experiments.run_baselines --condition A1 --split dev
+.\.venv\Scripts\python.exe -m experiments.run_baselines --condition A1 --split dev
 
 # 条款图规模与边类型分布
-.\venv\Scripts\python.exe -m tools.graph_stats --split dev
+.\.venv\Scripts\python.exe -m tools.graph_stats --split dev
 
 # 离线模板解释 / 真实 LLM 解释
-.\venv\Scripts\python.exe -m tools.explain_case --sid tr00632 --condition H
-.\venv\Scripts\python.exe -m tools.explain_case --sid tr00632 --condition H --mode real
+.\.venv\Scripts\python.exe -m tools.explain_case --sid tr00632 --condition H
+.\.venv\Scripts\python.exe -m tools.explain_case --sid tr00632 --condition H --mode real
+
+# 小样本特征校准（约 15 秒，输出 results/calibration.md）
+.\.venv\Scripts\python.exe -m experiments.run_calibration --limit 300 --ks 0,5,10,20,30
+
+# 检索增强 vs 混合搜索（首次约 2 分钟，之后加 --skip-train 约 1 分钟）
+.\.venv\Scripts\python.exe -m experiments.run_rag_eval --limit 300 --skip-train
 ```
 
 `--limit N` 是固定种子随机抽样，不是取前 N 条；ACE 的 `train.json` 按标签排序，直接取前缀会造成严重采样偏差。
@@ -528,7 +531,7 @@ LLM_API_KEY=sk-你的key
 ### 7.6 HTTP 服务
 
 ```powershell
-.\venv\Scripts\python.exe -m api --port 8000
+.\.venv\Scripts\python.exe -m api --port 8000
 # 或：uvicorn api.main:app --port 8000
 ```
 
@@ -612,6 +615,8 @@ npm run build    # 构建到 frontend/dist，由 python -m api 挂到 /app
 | 参数敏感性 | `results/hparam_sweep.csv`、`results/figs/hparam_landscape.png` |
 | 预算扫描 | `results/budget_sweep.csv`、`results/figs/budget_sweep.png` |
 | 幻觉率扫描 | `results/hallucination_sweep.csv/.md`、`results/figs/hallucination_curve.png` |
+| 小样本校准 | `calib/fewshot.py`、`results/calibration.md`、`results/figs/calibration.png`、§13.3 |
+| 检索增强对比 | `rag/`、`results/rag_eval.md`、§13.4 |
 
 > `results/trees/manifest.json` 中的 `json/html` 字段可能是历史机器的绝对路径；
 > 报告与前端引用时请使用当前仓库 `results/trees/` 下的同名文件，不要直接依赖 manifest 中的绝对路径。
@@ -634,6 +639,8 @@ clause-hop/
 ├── heuristic/            # handcrafted.py（h_θ）/ ga_optimizer.py（GA）
 ├── hybrid/               # rule_engine.py（R1–R6）/ path_value_lgb.py / path_value.py（逻辑回归兜底）
 ├── llm/                  # adapter.py（真实/mock 对口）/ explainer.py / mock_evaluator.py / env.py
+├── calib/                # fewshot.py：小样本特征校准（ECE / 温度 / NCM / probe）
+├── rag/                  # index.py（条款库检索）/ contrastive.py（对比式重排）/ reader.py（证据判据）
 ├── eval/                 # metrics.py / visualize_tree.py
 ├── experiments/          # factory.py / runner.py / run_*.py / setup.py
 ├── tools/                # explain_case.py / graph_stats.py / llm_smoke.py / check_report_numbers.py
@@ -641,6 +648,7 @@ clause-hop/
 ├── models/               # path_classifier.lgb 及其 meta
 ├── results/              # 主表、图、树、解释、失败案例、模型缓存
 ├── frontend/             # Vue 3 + Vite 前端；dist 由 API 挂到 /app
+├── docs/                 # demo-1min.md（1 分钟演示分镜）/ paper-numbers.md（论文数字索引）
 ├── config.yaml           # 搜索、MCTS、GA、融合权重、LLM 模式
 ├── .env.example          # LLM 凭据模板（.env 不入库）
 ├── requirements.txt
@@ -664,16 +672,22 @@ clause-hop/
 
 ---
 
-## 11. 分工与接口契约
+## 11. 模块划分与接口契约
 
-| | A（搜索算法线） | B（知识与评估线） |
+本项目为个人独立完成，代码按"搜索侧 / 知识侧"两条模块线组织，两条线只通过固定接口通信：
+
+| | 搜索侧（`state/` `search/` `heuristic/`） | 知识侧（`data/` `hybrid/` `llm/` `eval/`） |
 |---|---|---|
-| 职责 | 状态空间、BFS/A\*/MCTS、手工 h + GA、终局决策头、搜索侧实验与报告 | ACE 加载切分、条款图构建、LLM 封装、路径价值分类器、规则引擎、指标与可视化 |
+| 职责 | 状态空间、BFS/A\*/MCTS、手工 h + GA、终局决策头、搜索实验 | ACE 加载切分、条款图构建、LLM 封装、路径价值分类器、规则引擎、指标与可视化 |
 
-接口按项目文档 §2.4 冻结：
+接口契约（两线唯一的耦合面）：
 
-- A 侧唯一出口：`SearchResult(answer/path/expanded_nodes/tree_root/trace)`；
-- B 侧唯一入口：`Evaluator(action_valid/path_reward/success_prob)` 与 `rule_engine.mask/risk`。
+- 搜索侧唯一出口：`SearchResult(answer/path/expanded_nodes/tree_root/trace)`；
+- 知识侧唯一入口：`Evaluator(action_valid/path_reward/success_prob)` 与 `rule_engine.mask/risk`。
+
+这样切分的好处是消融实验可以单变量替换：换启发函数不动图，换判据不动搜索，换 LLM 不动规则。
+
+> 说明：模块注释中出现的 `文档 §2.x` 指本项目设计笔记的章节号，仅用于溯源，笔记不随仓库分发。
 
 ---
 
@@ -684,3 +698,54 @@ clause-hop/
   本项目仅使用其 `train.json` / `test.json`，原始数据不随本仓库分发；
 - 本项目为课程/研究用途的辅助审查系统，输出不构成法律意见；
 - 报告中的每个数字都应能在 `results/` 找到对应产物，`python -m tools.check_report_numbers` 会逐项比对。
+
+---
+
+## 13. 课程考核交付物（论文主线 A）
+
+### 13.1 论文主线与本仓库的对应
+
+论文主线 A（方法型）：在知识图谱多跳推理上，构建「启发式搜索 + 遗传算法调参 + 大模型语义引导」的混合路径搜索框架，并用小样本特征校准与对比式检索增强抑制幻觉。本仓库是这条主线的**完整实现 + 实验平台**，对应关系：
+
+| 论文环节 | 代码 | 产物 |
+|---|---|---|
+| 问题：多跳证据链的可搜索建模 | `state/`、`data/facet_graph.py` | `results/graph_stats_dev.json` |
+| 方法 1：启发式搜索（BFS/A\*/MCTS + 规则剪枝） | `search/`、`hybrid/rule_engine.py` | `results/main_table.md` |
+| 方法 2：GA 调参的 h_θ | `heuristic/` | `results/ga_history.json`、`results/figs/ga_curve.png` |
+| 方法 3：LLM 语义引导（候选排序，不输出标签） | `llm/` | `results/llm_real_vs_mock.md`、`results/llm_reject_rate.md` |
+| 方法 4：小样本特征校准 | `calib/fewshot.py`、`experiments/run_calibration.py` | `results/calibration.md` |
+| 方法 5：对比式检索增强抑制幻觉 | `rag/`、`experiments/run_rag_eval.py` | `results/rag_eval.md` |
+| 验证：消融 / 分层 / 失败分析 | `experiments/run_*.py`、`eval/` | `results/*.md`、`results/figs/*.png` |
+
+### 13.2 交付物清单
+
+- 代码仓库：https://github.com/dxxx123-dev/clause-hop （私有，答辩前如需可临时开公开）
+- 论文：`学号_姓名_论文名.doc`（按课程要求命名，1 月 10 日前提交）
+- DEMO 视频：≤ 1 分钟，分镜与录制检查单见 `docs/demo-1min.md`
+- 论文数字索引：见 `docs/paper-numbers.md`（哪个数字出自哪个文件，逐条可核）
+
+### 13.3 小样本校准（`calib/`）
+
+判据头的置信度在"小样本支持集"下会失准，直接拿它当终止条件会让搜索退化。实验（dev 300 条，支持集 heldout）：
+
+| 方法 | k | macro-F1 | ECE（原始→校准） | 平均扩展 | 终止率 |
+|---|---|---|---|---|---|
+| 基线（全量训练头） | 0 | 0.6762 | 0.0373 | 4.98 | 0.603 |
+| 温度缩放 | 5 | 0.6762 | 0.0454 → 0.0446 | 4.93 | 0.610 |
+| NCM（最近类均值） | 30 | 0.6067 | 0.0963 → 0.1982 | 7.52 | 0.000 |
+| NCM + 温度 | 5 | 0.5491 | 0.1431 → 0.0944 | 5.27 | 0.590 |
+
+结论（已写入 `results/calibration.md`）：全量判据头上校准收益饱和；只换决策边界不换概率尺度会让 `tau_conf` 失效；温度必须设下界（`t_min=0.5`），否则退化为硬判。
+
+### 13.4 对比式检索增强（`rag/`）
+
+四条路线共用同一份证据判据，只换"证据怎么选"（dev 300 条，k=5）：
+
+| 路线 | macro-F1 | 平均证据 | 无据断言率 | 跨合同证据 |
+|---|---|---|---|---|
+| R1 合同内余弦 | 0.6696 | 1.55 | 0.123 | 0% |
+| R2 全库检索 + 对比式重排 | 0.1866 | 5.00 | 0.000 | 100% |
+| R3 全库检索 | 0.2099 | 5.00 | 0.000 | 100% |
+| S 混合搜索 | 0.6762 | 1.85 | 0.130 | 0% |
+
+结论：库级检索的瓶颈是**召回**而非排序（重排救不回没被召回的条款，0.21 → 0.19）；把候选池约束到"被审合同自身"是合规场景更硬的约束（0.21 → 0.67）；混合搜索的增量很小，但证据是沿图边走出的**可追溯链**。

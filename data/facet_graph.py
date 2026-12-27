@@ -1,8 +1,8 @@
-"""facet 级条款图构建器（A 侧补齐，搜索内核真正消费的图）。
+"""facet 级条款图构建器（搜索侧补齐，搜索内核真正消费的图）。
 
 分工说明
 --------
-`data/clause_graph_builder.py`（B 线）产出的是**条款级** `nx.DiGraph`，只用于
+`data/clause_graph_builder.py`（知识侧）产出的是**条款级** `nx.DiGraph`，只用于
 条款交叉引用统计；而 `state/search/heuristic` 全部跑在 `facet`（条款内语义单元）
 上——节点带 role、边带 etype、状态在 facet 上累积，多跳才有意义。
 

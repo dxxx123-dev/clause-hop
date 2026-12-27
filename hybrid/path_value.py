@@ -1,8 +1,8 @@
-"""路径价值分类器（A 侧补齐，供 M1 / H 的融合优先级使用）。
+"""路径价值分类器（搜索侧补齐，供 M1 / H 的融合优先级使用）。
 
 背景
 ----
-文档 §2.4 把"路径价值分类器"划给 B 线（`hybrid/path_classifier.py`）。B 的那个
+文档 §2.4 把"路径价值分类器"划给 知识侧（`hybrid/path_classifier.py`）。B 的那个
 模块现在是 `extract_features / build_training_data` 的 pandas 版，**不再导出**
 `PathValueClassifier` 与 `train_path_classifier`，而 `experiments/setup.py` 要靠
 这两个符号装配 M1/H。为了让 A 的搜索结果能落地，这里补一个与契约一致的最小实现：

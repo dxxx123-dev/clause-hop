@@ -1,4 +1,4 @@
-# 条款图覆盖率与 20 条边抽查（B 线 `data/graph.json`）
+# 条款图覆盖率与 20 条边抽查（知识侧 `data/graph.json`）
 
 产物：`data/graph.json`（3600 个场景）、`data/graph_stats.json`
 
@@ -60,4 +60,4 @@
 
 - 锚点式抽取在全量 train 上的功能边覆盖率只有 **8.87%**（292 条功能边 / 5559 个条款节点），绝大多数边是 `same_section` 兜底边——ACE 的条款文本只给 `evidence_N` 编号，没有章节号，`Section 9` 这类引用无法可靠映射回条款，这正是文档 §1.4 所说"保守锚点抽取、边稀疏但精确"的实测代价。
 - 抽查中凡 `mapping=fallback` 的边都只是"同一合同"的结构连接，不承载 DEFINES/EXCEPTIONS 等法律语义；`id_number` 边需要用条款文本人工复核。
-- 因此实验链路的条款图采用 `data/facet_graph.py` 的 facet 级图（DEFINES/COMPLEMENTS/EXCEPTIONS/DEPENDS_ON/CONFLICTS/SEQUENCE/CITES 七类边，覆盖 600 个 dev 场景 / 2,534 三元组），B 线 `graph.json` 作为"锚点基线 + 覆盖率评估"交付，不参与搜索。
+- 因此实验链路的条款图采用 `data/facet_graph.py` 的 facet 级图（DEFINES/COMPLEMENTS/EXCEPTIONS/DEPENDS_ON/CONFLICTS/SEQUENCE/CITES 七类边，覆盖 600 个 dev 场景 / 2,534 三元组），知识侧 `graph.json` 作为"锚点基线 + 覆盖率评估"交付，不参与搜索。

@@ -1,10 +1,10 @@
-"""LightGBM 路径价值分类器的装配层（B 线 `hybrid/path_classifier.py` 的模型接入）。
+"""LightGBM 路径价值分类器的装配层（知识侧 `hybrid/path_classifier.py` 的模型接入）。
 
 背景
 ----
-B 线的 `hybrid/path_classifier.py` 只提供"训练 + 单点推理"能力
+知识侧的 `hybrid/path_classifier.py` 只提供"训练 + 单点推理"能力
 （`PathClassifier.success_prob(state, question, path_history, llm_reward_avg, rule_risk, graph)`），
-它要求一个 `nx.DiGraph` 与**已拟合的 TF-IDF 语料**，而实验链路的图是 A 侧的
+它要求一个 `nx.DiGraph` 与**已拟合的 TF-IDF 语料**，而实验链路的图是 搜索侧的
 `ScenarioGraph`。这个适配层负责三件事：
 
 1. 把 `ScenarioGraph` 转成 `nx.DiGraph`（节点带 text/role/clause，边带 type/weight）；
@@ -23,7 +23,7 @@ import networkx as nx
 
 
 def to_nx(problem) -> nx.DiGraph:
-    """`ScenarioGraph` → `nx.DiGraph`（B 线特征提取所需）。"""
+    """`ScenarioGraph` → `nx.DiGraph`（知识侧特征提取所需）。"""
     g = nx.DiGraph()
     for nid, node in problem.graph.nodes.items():
         g.add_node(nid, text=node.text, role=node.role, clause=node.clause)

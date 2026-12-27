@@ -51,7 +51,7 @@ class Corpus:
         import json
 
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        # split.json 由 B 侧 ace_loader.make_split 产出，键面是
+        # split.json 由 知识侧 ace_loader.make_split 产出，键面是
         # metadata / splits / distributions；这里归一成 Corpus 用的
         # sids / train_rest / dev / heldout（见 ace_loader.normalize_split）。
         self.split = normalize_split(json.loads(self.split_path.read_text(encoding="utf-8")))

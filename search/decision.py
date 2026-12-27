@@ -1,9 +1,9 @@
 """终局评估器：把"一条推理路径"映射为合规标签 + 置信度。
 
 ⚠️ 角色说明
-文档里这一步由 B 同学的**路径价值分类器 + LLM reward** 承担。A 同学要跑通
-A0/A1/A2/H 的对照实验，需要一个与搜索解耦的终局判据；否则"搜索更优"无法体现在
-准确率上。因此这里实现 `DecisionHead`：
+路径价值分类器回答的是"这条路径有多可靠"，还需要一个**与搜索解耦的终局判据**把
+已审查的 facet 集合映射成三分类概率；否则"搜索更优"无法体现在准确率上。
+因此这里实现 `DecisionHead`：
   * 输入：路径已审查的 facet 集合（主句/例外/条件/定义/引用/救济）与场景线索
   * 输出：三分类概率，argmax 作为 answer，max proba 作为 conf
   * 训练：**只用 train_rest 上随机游走采样的路径**（dev/heldout/test 完全不参与）
@@ -54,8 +54,13 @@ class ScenarioDecision:
     text: str
     max_depth: int = 4
     facet_sim: dict[str, float] | None = None   # facet 级
+    calibrator: object | None = None            # calib.fewshot.FewShotCalibrator（可空）
     _node_sig: dict[str, dict] = field(default_factory=dict)
     _sc_sig: dict | None = None
+    # 最近一次推理的中间量，供小样本校准实验读取（不改搜索行为）
+    last_x: np.ndarray | None = None
+    last_raw: np.ndarray | None = None
+    last_p: np.ndarray | None = None
 
     def __post_init__(self):
         self._sc_sig = scenario_signals(self.text)
@@ -114,7 +119,14 @@ class ScenarioDecision:
     def __call__(self, state: State) -> tuple[str, float]:
         if self.head is None:
             raise RuntimeError("DecisionHead 未绑定")
-        p = self.head.proba(self.features(state).reshape(1, -1))[0]
+        x = self.features(state)
+        p_raw = self.head.proba(x.reshape(1, -1))[0]
+        if self.calibrator is None:
+            p = p_raw
+        else:
+            p = self.calibrator.calibrate(p_raw, x, classes=LABELS)
+        # 供校准实验读取（原始 / 校准后概率 + 终局特征），不参与搜索决策
+        self.last_x, self.last_raw, self.last_p = x, p_raw, p
         k = int(np.argmax(p))
         return LABELS[k], float(p[k])
 

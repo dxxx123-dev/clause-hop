@@ -38,5 +38,10 @@ models/pc_*.lgb
 models/pc_*.lgb.meta.json
 models/*.synthetic_backup*
 
+# 条款库检索索引（76 MB，由 `python -m experiments.run_rag_eval` 首次运行重建）
+results/models/clause_index.pkl
+
+docs/
+
 # ---------- 前端 ----------
 frontend/node_modules/

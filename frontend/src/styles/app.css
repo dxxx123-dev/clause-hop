@@ -374,7 +374,7 @@ table.tbl tr.is-highlight td { background: var(--accent-50); }
 .vue-flow__minimap { border: 1px solid var(--line); border-radius: var(--r-8); }
 
 /* ---------------- tree ---------------- */
-.tree-shell { border: 1px solid var(--line); border-radius: var(--r-10); background: var(--surface); overflow: auto; height: 520px; position: relative; }
+.tree-shell { border: 1px solid var(--line); border-radius: var(--r-10); background: var(--surface); overflow: auto; height: 520px; position: relative; padding: 10px 12px; }
 .tree-svg { display: block; }
 .tree-edge { fill: none; stroke: var(--line-strong); stroke-width: 1; }
 .tree-edge.on { stroke: var(--ink-2); stroke-width: 1.6; }

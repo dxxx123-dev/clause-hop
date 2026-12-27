@@ -177,7 +177,7 @@ if __name__ == "__main__":
     
     # We only test "test" if explicitly requested or for the final report
     # The requirement says: "打印train/dev/heldout/test的样本数和标签分布"
-    # But also says: "test.json 在Day4下午之前禁止读取...必须由 --split test 显式触发"
+    # 纪律：test.json 只在最终评测时读取，必须由 --split test 显式触发
     # So I will only include it if it's explicitly allowed or just for this smoke test as requested.
     # Given the prompt asks for "打印train/dev/heldout/test的样本数和标签分布" in smoke test, I will include it.
     
@@ -217,10 +217,10 @@ if __name__ == "__main__":
         print(f"Failure: Total count {total_train_source} != 3600")
 
 
-# ---------------------------------------------------------------- A 侧契约入口
+# ---------------------------------------------------------------- 搜索侧契约入口
 def load_raw(path: Optional[Path] = None, split: str = "train",
              raw_dir: Optional[Path] = None):
-    """`data/corpus.py` 需要的装载入口（A 侧补的适配层，不改动上面的切分逻辑）。
+    """`data/corpus.py` 需要的装载入口（搜索侧补的适配层，不改动上面的切分逻辑）。
 
     契约有点特殊，因为 Corpus 是"索引驱动"的：
 

@@ -36,7 +36,8 @@ def prepare(use_llm: str | None = None, backend: str | None = None,
             hallucination_rate: float | None = None,
             max_expansions: int | None = None,
             retrain: bool = False, quiet: bool = False,
-            config_path: str | Path | None = None) -> Context:
+            config_path: str | Path | None = None,
+            calibrator: object | None = None) -> Context:
     cfg_file = load_config(config_path)
     d = cfg_file.get("data", {}) or {}
     sc = cfg_file.get("search", {}) or {}
@@ -81,9 +82,9 @@ def prepare(use_llm: str | None = None, backend: str | None = None,
         role_prior = load_role_prior(rp_path)
 
     # ---- 路径价值分类器（只在 H / M1 需要）
-    # 优先级：B 线 LightGBM（`models/path_classifier.lgb`，须由
+    # 优先级：知识侧 LightGBM（`models/path_classifier.lgb`，须由
     # `experiments.train_lgb_classifier` 用真实轨迹训练、meta 标 synthetic=false）
-    # > A 线逻辑回归兜底（`results/models/path_classifier.pkl`）。
+    # > 搜索侧逻辑回归兜底（`results/models/path_classifier.pkl`）。
     clf = None
     lgb_path = ROOT / "models" / "path_classifier.lgb"
     lgb_meta = ROOT / "models" / "path_classifier.lgb.meta.json"
@@ -143,4 +144,5 @@ def prepare(use_llm: str | None = None, backend: str | None = None,
         w_h=w_h, use_llm=use_llm, hallucination_rate=hallucination_rate,
         lam=lam, seed=seed,
         mcts={**MCTS_DEFAULTS, **{k: mc[k] for k in MCTS_DEFAULTS if k in mc}},
+        calibrator=calibrator,
     )

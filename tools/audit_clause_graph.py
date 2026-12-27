@@ -1,6 +1,6 @@
-"""条款图（B 线 `data/graph.json`）的覆盖率评估 + 20 条边人工抽查。
+"""条款图（知识侧 `data/graph.json`）的覆盖率评估 + 20 条边人工抽查。
 
-文档 §2.3 Day1 要求：生成 `graph.json`、**人工抽查 20 条边并记录覆盖率**。
+验收口径：生成 `graph.json`、**人工抽查 20 条边并记录覆盖率**。
 本脚本把这两件事落成可复现产物：
 
     results/edge_audit_clausegraph.md
@@ -92,7 +92,7 @@ def main() -> int:
 
     # ---------------- 写 markdown
     out = []
-    out.append("# 条款图覆盖率与 20 条边抽查（B 线 `data/graph.json`）\n")
+    out.append("# 条款图覆盖率与 20 条边抽查（知识侧 `data/graph.json`）\n")
     out.append(f"产物：`{args.graph}`（{len(graphs)} 个场景）、`{args.stats}`\n")
     out.append("## 1. 覆盖率（分场景图口径）\n")
     out.append("| 指标 | 数值 |")
@@ -149,7 +149,7 @@ def main() -> int:
                "不承载 DEFINES/EXCEPTIONS 等法律语义；`id_number` 边需要用条款文本人工复核。")
     out.append("- 因此实验链路的条款图采用 `data/facet_graph.py` 的 facet 级图"
                "（DEFINES/COMPLEMENTS/EXCEPTIONS/DEPENDS_ON/CONFLICTS/SEQUENCE/CITES 七类边，"
-               "覆盖 600 个 dev 场景 / 2,534 三元组），B 线 `graph.json` 作为"
+               "覆盖 600 个 dev 场景 / 2,534 三元组），知识侧 `graph.json` 作为"
                "\"锚点基线 + 覆盖率评估\"交付，不参与搜索。")
 
     out_path = ROOT / "results" / "edge_audit_clausegraph.md"

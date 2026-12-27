@@ -1,8 +1,8 @@
-"""用**真实 ACE 搜索轨迹**训练 B 线的 LightGBM 路径价值分类器。
+"""用**真实 ACE 搜索轨迹**训练 知识侧的 LightGBM 路径价值分类器。
 
-此前 `models/path_classifier.lgb` 是用 `_synthetic_corpus` 合成轨迹训出来的
-（`best_dev_auc=0.943` 但 `n_train=null`、`train_data_hash` 为空），文档 §2.3 Day2/3
-要求"用 BFS 在 dev 上生成第一批轨迹，开始构造分类器特征和标签"。本脚本补上这一步：
+早期版本的 `models/path_classifier.lgb` 是用 `_synthetic_corpus` 合成轨迹训出来的
+（`best_dev_auc=0.943` 但 `n_train=null`、`train_data_hash` 为空），指标不可采信。
+本脚本改为用真实搜索轨迹重训：
 
 1. 在 `train_rest`（随机抽样，避免 ACE 按标签排序的前缀陷阱）上跑 **B1（BFS + 规则）**，
    逐条记录 (state, action, path_history, llm_reward_avg, rule_risk) —— 即文档 2.4 的

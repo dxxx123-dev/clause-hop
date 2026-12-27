@@ -1,7 +1,7 @@
-"""LLM 评估器的 mock 实现（A 侧离线跑 A2 / H 用）。
+"""LLM 评估器的 mock 实现（搜索侧离线跑 A2 / H 用）。
 
-用途：在 B 同学的真实 `llm_client` 就位前，让"LLM 参与搜索"这条链路的
-**接口、开销、失效模式**都可运行、可测量。它严格实现文档 2.4 的 Evaluator 协议：
+用途：在没有真实模型可用（未配 key、需要离线复现）时，让"LLM 参与搜索"这条链路的
+**接口、开销、失效模式**都可运行、可测量。它严格实现搜索侧约定的 Evaluator 协议：
 
     action_valid(state, action, question) -> (bool, float)
     path_reward(path, question)          -> float
